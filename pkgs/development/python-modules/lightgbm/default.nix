@@ -77,8 +77,16 @@ buildPythonPackage rec {
     pathspec
     pyproject-metadata
     writableTmpDirAsHomeHook
+    pkgs.gcc13
   ]
   ++ lib.optionals cudaSupport [ cudaPackages.cuda_nvcc ];
+
+  # Force use of GCC 13 for NVCC compatibility (GCC 14 headers break NVCC 12.x)
+  preConfigure = ''
+    export CC=${pkgs.gcc13}/bin/gcc
+    export CXX=${pkgs.gcc13}/bin/g++
+    export CUDAHOSTCXX=${pkgs.gcc13}/bin/g++
+  '';
 
   dontUseCmakeConfigure = true;
 
